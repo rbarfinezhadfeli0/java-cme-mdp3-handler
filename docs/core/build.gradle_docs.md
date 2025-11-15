@@ -1,0 +1,61 @@
+# build.gradle
+
+## File Metadata
+- **Path**: `core/build.gradle`
+- **Type**: .gradle file
+- **Size**: 1,117 bytes
+- **Lines**: 44
+
+## Overview
+
+This file is part of the java-cme-mdp3-handler repository. 
+
+## Source Code
+
+```gradle
+group 'com.epam.cme'
+version '2.1.4'
+
+apply plugin: 'java'
+
+sourceCompatibility = 1.8
+
+repositories {
+    mavenCentral()
+}
+
+jar {
+    baseName 'b2bits-jmdp3-core'
+}
+
+task sourcesJar(type: Jar, dependsOn: classes) {
+    classifier = 'sources'
+    from sourceSets.main.allSource
+    baseName 'b2bits-jmdp3-core'
+}
+
+artifacts {
+    archives sourcesJar    
+}
+
+task copyToLib(type: Copy) {
+    into "$buildDir/libs"
+    from configurations.runtime
+}
+build.dependsOn(copyToLib)
+
+dependencies {
+    implementation "javax.xml.bind:jaxb-api:2.3.1"
+    implementation "com.sun.xml.bind:jaxb-core:2.3.0"
+    implementation "com.sun.xml.bind:jaxb-impl:2.3.0"
+    implementation "javax.activation:activation:1.1.1"
+    implementation group: 'javax.annotation', name: 'javax.annotation-api', version: '1.3.2'
+
+    compile group: 'net.openhft', name: 'chronicle-bytes', version: '1.7.17'
+    compile group: 'commons-configuration', name: 'commons-configuration', version: '1.10'
+    runtime group: 'commons-collections', name: 'commons-collections', version: '3.2.2'
+    testCompile group: 'junit', name: 'junit', version: '4.12'
+}
+
+```
+

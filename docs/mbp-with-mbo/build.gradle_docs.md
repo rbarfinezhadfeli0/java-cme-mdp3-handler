@@ -1,0 +1,85 @@
+# build.gradle
+
+## File Metadata
+- **Path**: `mbp-with-mbo/build.gradle`
+- **Type**: .gradle file
+- **Size**: 1,819 bytes
+- **Lines**: 68
+
+## Overview
+
+This file is part of the java-cme-mdp3-handler repository. 
+
+## Source Code
+
+```gradle
+plugins {
+    id "java"
+    id "maven"
+    id "java-library-distribution"
+    id "me.champeau.gradle.jmh" version "0.5.0-rc-1"
+}
+
+group = 'com.epam.cme'
+version = '2.1.4'
+sourceCompatibility = 1.8
+targetCompatibility = 1.8
+
+repositories {
+    mavenCentral()
+}
+
+jar {
+    baseName 'b2bits-jmdp3'
+}
+
+dependencies {
+    compile project(':core')
+    compile group: 'org.apache.logging.log4j', name: 'log4j-api', version: '2.5'
+    compile group: 'org.apache.logging.log4j', name: 'log4j-core', version: '2.5'
+    compile group: 'org.apache.commons', name: 'commons-lang3', version: '3.0'
+    runtime group: 'org.apache.logging.log4j', name: 'log4j-slf4j-impl', version: '2.5'
+    compile group: 'net.openhft', name: 'koloboke-api-jdk8', version: '0.6.8'
+    runtime group: 'net.openhft', name: 'koloboke-impl-jdk8', version: '0.6.8'
+    compile group: 'net.openhft', name: 'chronicle-core', version: '1.7.6'
+    compile group: 'org.agrona', name: 'agrona', version: '0.9.5'
+    testCompile group: 'junit', name: 'junit', version: '4.12'
+    testCompile group: 'uk.co.real-logic', name: 'sbe-tool', version: '1.6.0'
+    testCompile group: 'javax.annotation', name: 'javax.annotation-api', version: '1.3.2'
+}
+
+distributions {
+    main {
+        baseName = 'b2bits-jmdp3'
+        contents {
+            from { '../dist' }
+        }
+    }
+}
+
+task sourcesJar(type: Jar, dependsOn: classes) {
+    classifier = 'sources'
+    from sourceSets.main.allSource
+    baseName 'b2bits-jmdp3'
+}
+
+artifacts {
+    archives sourcesJar    
+}
+
+task copyToLib(type: Copy) {
+    into "$buildDir/libs/lib"
+    from configurations.runtime
+}
+build.dependsOn(copyToLib)
+
+task testJar(type: Jar) {
+    classifier = 'tests'
+    from sourceSets.test.output
+    manifest {
+        attributes 'Main-Class': 'com.epam.cme.mdp3.test.MBOWithMBPMain'
+    }
+}
+
+```
+
